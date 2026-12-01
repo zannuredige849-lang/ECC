@@ -8,6 +8,13 @@ const path = require('path');
 
 const { validateGrokPin } = require('../../scripts/ci/validate-grok-pin');
 
+// Fixtures configure identity and signing in their own repository. Keep a developer's global or
+// system git config (commit.gpgsign, gpg.ssh.program, signing keys) out of every git child process.
+const emptyGitConfig = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-grok-gitconfig-')), 'config');
+fs.writeFileSync(emptyGitConfig, '');
+process.env.GIT_CONFIG_GLOBAL = emptyGitConfig;
+process.env.GIT_CONFIG_NOSYSTEM = '1';
+
 function git(root, ...args) {
   return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
 }
